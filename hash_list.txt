@@ -29,6 +29,12 @@ stickleback/ncbi/GCF_964276395.1_fGasAcu3.hap1.1_cds_from_genomic.fna	d137fcb907
 stickleback/ncbi/GCF_964276395.1_fGasAcu3.hap1.1_genomic.fna	c33278b4dc13cb802a795cf368bd87da
 stickleback/ncbi/GCF_964276395.1_fGasAcu3.hap1.1_genomic.gff	91b5079cf7d7df892fee6dde74565312
 stickleback/ncbi/GCF_964276395.1_fGasAcu3.hap1.1_protein.faa	4958e56e38629b99d6c72124d0e23727
+zebrafish/bowtie2/GRCz12tu.1.bt2	43d1558afe59defcf446757c0836f878
+zebrafish/bowtie2/GRCz12tu.2.bt2	906c5bdd43416bc4729d8e1a8349ddfd
+zebrafish/bowtie2/GRCz12tu.3.bt2	edb5c058c06f0dfd270add950626646d
+zebrafish/bowtie2/GRCz12tu.4.bt2	2e07ed253575006787ea4c88b71aadd5
+zebrafish/bowtie2/GRCz12tu.rev.1.bt2	f7e64ff5c76aee0ed73993d66fbc63d5
+zebrafish/bowtie2/GRCz12tu.rev.2.bt2	2d7557c8843d669482c8c6060a504296
 zebrafish/ncbi/GCF_049306965.2_GRCz12tu_cds_from_genomic.fna	9ce9d1abf1f4392b727c28279d551ac6
 zebrafish/ncbi/GCF_049306965.2_GRCz12tu_genomic.fna	695bc1e995506493be74b3c99108891f
 zebrafish/ncbi/GCF_049306965.2_GRCz12tu_genomic.gff	7a1d7ede892865fa46f4e2f921c75489
