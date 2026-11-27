@@ -1,8 +1,9 @@
 #!/bin/zsh
-# Convert a RepeatMasker BED (as written by each species' bed_conversion_command.sh,
-# then lifted) into a GFF3 that BioinfoTools2's `add_features!` can load.
+# Convert a RepeatMasker BED (as written by repeatmasker_out_to_bed.sh, lifted if needed)
+# into a GFF3 that BioinfoTools2's `add_features!` can load.
 #
-# Usage: ./repeats_bed_to_gff3.sh <in.bed> <out.gff3>
+# Usage: ./repeats_bed_to_gff3.sh <in.bed|-> <out.gff3>   ("-" reads the BED from stdin)
+#   e.g. ./repeatmasker_out_to_bed.sh in.out | ./repeats_bed_to_gff3.sh - out.gff3
 #
 # Input columns: chrom, start (0-based), end (exclusive), <subfamily>#<class>/<family>,
 # score, strand. Each row becomes one `repeat_region` with

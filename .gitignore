@@ -13,3 +13,4 @@ zebrafish/bowtie2
 *.zst
 *.bed
 
+*.out
