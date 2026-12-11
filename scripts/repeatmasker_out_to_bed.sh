@@ -1,5 +1,7 @@
 #!/bin/zsh
-# RepeatMasker .out -> 6-column BED on stdout (name = <subfamily>#<class>/<family>).
+# RepeatMasker .out -> 11-column BED6+5 on stdout:
+#   chrom, start (0-based), end, <subfamily>#<class>/<family>, score, strand,
+#   div (%), cons_start, cons_end, cons_left, rm_id
 #
 # Usage: ./repeatmasker_out_to_bed.sh <in.out|-> [seqname_map.tsv] > out.bed
 #   seqname_map.tsv: optional, two tab-separated columns (name in .out, new name);
@@ -27,13 +29,21 @@ BEGIN {
         close(map)
     }
 }
-$1 ~ /^[0-9]+$/ {   # records only; skips header and blank lines
+$1 ~ /^[0-9]+$/ && NF >= 14 {   # records only; skips header and blank lines
     chrom = $5
     if (map != "") {
         if (!(chrom in rename)) { dropped[chrom]++; next }
         chrom = rename[chrom]
     }
-    print chrom, $6 - 1, $7, $10 "#" $11, int($1), ($9 == "C" ? "-" : "+")
+    strand = ($9 == "C" ? "-" : "+")
+    cons_start = ($9 == "C" ? $14 : $12)
+    cons_end = $13
+    cons_left = ($9 == "C" ? $12 : $14)
+    gsub(/[()]/, "", cons_start)
+    gsub(/[()]/, "", cons_end)
+    gsub(/[()]/, "", cons_left)
+    rm_id = (NF >= 15 && $15 ~ /^[0-9]+$/) ? $15 : 0
+    print chrom, $6 - 1, $7, $10 "#" $11, int($1), strand, $2, cons_start, cons_end, cons_left, rm_id
 }
 END {
     for (s in dropped) printf "dropped %d record(s) on unmapped sequence %s\n", dropped[s], s > "/dev/stderr"
