@@ -12,6 +12,13 @@ lam[, hgnc_id := fifelse(is.na(h1), h2, h1)]
 message("Lambert TFs unmatched: ", sum(is.na(lam$hgnc_id)))
 lam <- unique(lam[!is.na(hgnc_id), .(hgnc_id, tf_dbd)], by = "hgnc_id")
 
+# KZFPs: de Tribolet-Hardy et al. 2023 Table S1, protein-coding entries only
+kz <- as.data.table(readxl::read_excel(raw("Tribolet-Hardy_Supplemental_Table_S1.xlsx"), sheet = "human KZFPs"))
+kz <- unique(kz[classification == "protein_coding", .(sym = assigned_gene, kzfp_cluster = cluster)])
+kz <- merge(kz, sm, by = "sym", all.x = TRUE)
+message("KZFPs: ", nrow(kz), ", unmatched: ", paste(kz[is.na(hgnc_id), sym], collapse = " "))
+kz <- unique(kz[!is.na(hgnc_id), .(hgnc_id, kzfp_cluster)], by = "hgnc_id")
+
 # GO: descendants through is_a and part_of
 obo <- readLines(raw("go-basic.obo"))
 term_start <- cumsum(grepl("^\\[", obo))
@@ -44,7 +51,8 @@ for (cl in names(classes)) {
 }
 out <- merge(out, lam, by = "hgnc_id", all.x = TRUE)
 out[, is_tf := hgnc_id %in% lam$hgnc_id]
-out[, `:=`(is_kzfp = NA, kzfp_cluster = NA_character_)]  # de Tribolet-Hardy 2023 Table S1 not yet downloaded
+out <- merge(out, kz, by = "hgnc_id", all.x = TRUE)
+out[, is_kzfp := hgnc_id %in% kz$hgnc_id]
 out[, is_olfr := grepl("Olfactory receptors", gene_group)]
 out[, is_pcdh := grepl("(^|\\|)Clustered protocadherins", gene_group)]
 write_ind(out[, .(hgnc_id, is_tf, tf_dbd, is_kzfp, kzfp_cluster, is_kinase, go_cell_cycle,

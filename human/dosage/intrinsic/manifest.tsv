@@ -19,6 +19,6 @@ hcop_human_zebrafish_fifteen_column.txt.gz	HCOP human-zebrafish	2026-10-01	https
 sgd_phenotype_data.tab	SGD phenotype annotations	daily build	https://downloads.yeastgenome.org/curation/literature/phenotype_data.tab	2026-12-13	39853686	5ee371bbdee765f453ef1e5a39c52e33
 ohnologs_drerio.Pairs.Strict.3R.txt	OHNOLOGS v2 zebrafish 3R pairs, strict	v2	http://ohnologs.curie.fr/cgi-bin/DownloadBrowse.cgi?crit=[0]&opt=pairs&org=drerio&wgd=3R	2026-12-13	312227	bd8a5a251123b576dd99f411ddb11439
 ../../ohnologs/hsapiens.Pairs.Strict.2R.txt	OHNOLOGS v2 human 2R pairs, strict (existing copy)	v2				
-(pending)	KZFP list (de Tribolet-Hardy et al. 2023, Table S1)	NOT YET DOWNLOADED				
-(pending)	gTOW copy-number limits (Makanae et al. 2013, supplement)	NOT YET DOWNLOADED				
-(pending)	ORF overexpression screens (Sack et al. 2018, supplement)	NOT YET DOWNLOADED				
+Tribolet-Hardy_Supplemental_Table_S1.xlsx	KZFP census (de Tribolet-Hardy et al. 2023, Table S1)	published supplement	https://pmc.ncbi.nlm.nih.gov/articles/PMC10547255/	2026-12-13	49663	183af35f351573ed9b490a007b17a1cf
+Makanae_Supp_Tables.xls	gTOW copy-number limits (Makanae et al. 2013, Tables S1 and S5)	published supplement	https://pmc.ncbi.nlm.nih.gov/articles/PMC3561871/	2026-12-13	3631616	fc646d37a1049d6a2f80da3bd724ff49
+Sack-supplement-Table_S2.xlsx	ORF overexpression screens (Sack et al. 2018, Tables S2B and S2C)	published supplement	https://pmc.ncbi.nlm.nih.gov/articles/PMC6643283/	2026-12-13	5677332	8ba436694e57776f3f6fdabbbc35d356

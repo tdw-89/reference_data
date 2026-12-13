@@ -27,3 +27,11 @@ symbol_map <- function(g) {
 }
 
 base_acc <- function(x) sub("-.*$", "", x)
+
+# HCOP can split one pair's supporting resources over several rows: pool them, then count
+hcop_pairs <- function(file, other_id, min_support = 3) {
+  h <- fread(file, colClasses = "character")
+  h <- h[hgnc_id != "-" & get(other_id) != "-", .(hgnc_id, other = get(other_id), support)]
+  h <- h[, .(n_support = uniqueN(unlist(strsplit(support, ",")))), by = .(hgnc_id, other)]
+  h[n_support >= min_support, .(hgnc_id, other)]
+}

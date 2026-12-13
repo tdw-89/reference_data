@@ -14,11 +14,11 @@ ids[, hgnc_id := fifelse(is.na(h1), h2, h1)]
 message("human 2R ohnologs: ", nrow(ids), " genes, ", sum(is.na(ids$hgnc_id)), " unmatched")
 
 # Human-zebrafish orthologs supported by >= 3 HCOP resources
-zf <- fread(raw("hcop_human_zebrafish_fifteen_column.txt.gz"), colClasses = "character")
-zf <- zf[hgnc_id != "-" & zebrafish_ensembl_gene != "-" &
-         lengths(strsplit(support, ",")) >= HCOP_MIN,
-         .(hgnc_id, zf = zebrafish_ensembl_gene, zf_sym = zebrafish_symbol)]
-zf <- unique(zf)
+zf_all <- fread(raw("hcop_human_zebrafish_fifteen_column.txt.gz"), colClasses = "character")
+zf <- hcop_pairs(raw("hcop_human_zebrafish_fifteen_column.txt.gz"), "zebrafish_ensembl_gene", HCOP_MIN)
+setnames(zf, "other", "zf")
+zf <- merge(zf, unique(zf_all[zebrafish_ensembl_gene != "-", .(zf = zebrafish_ensembl_gene, zf_sym = zebrafish_symbol)]),
+            by = "zf", all.x = TRUE)
 
 # Zebrafish 3R pairs: match on ENSDARG, else on ZFIN symbol through HCOP
 z3 <- fread(raw("ohnologs_drerio.Pairs.Strict.3R.txt"))

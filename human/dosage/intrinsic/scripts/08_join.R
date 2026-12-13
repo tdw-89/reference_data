@@ -37,9 +37,18 @@ ohnologs_drerio.Pairs.Strict.3R.txt\tOHNOLOGS v2 zebrafish 3R pairs, strict\tv2
 ", sep = "\t")
 dl <- fread(raw("downloads.tsv"), colClasses = "character")
 man <- merge(rel, dl, by = "file", all = TRUE, sort = FALSE)
-man <- rbind(man, data.table(
-  file = c("../../ohnologs/hsapiens.Pairs.Strict.2R.txt", "(pending)", "(pending)", "(pending)"),
-  source = c("OHNOLOGS v2 human 2R pairs, strict (existing copy)", "KZFP list (de Tribolet-Hardy et al. 2023, Table S1)",
-             "gTOW copy-number limits (Makanae et al. 2013, supplement)", "ORF overexpression screens (Sack et al. 2018, supplement)"),
-  release = c("v2", rep("NOT YET DOWNLOADED", 3))), fill = TRUE)
+# Files downloaded by hand from PubMed Central
+manual <- data.table(
+  file = c("Tribolet-Hardy_Supplemental_Table_S1.xlsx", "Makanae_Supp_Tables.xls", "Sack-supplement-Table_S2.xlsx"),
+  source = c("KZFP census (de Tribolet-Hardy et al. 2023, Table S1)",
+             "gTOW copy-number limits (Makanae et al. 2013, Tables S1 and S5)",
+             "ORF overexpression screens (Sack et al. 2018, Tables S2B and S2C)"),
+  release = "published supplement",
+  url = c("https://pmc.ncbi.nlm.nih.gov/articles/PMC10547255/", "https://pmc.ncbi.nlm.nih.gov/articles/PMC3561871/",
+          "https://pmc.ncbi.nlm.nih.gov/articles/PMC6643283/"))
+manual[, `:=`(downloaded = format(file.mtime(raw(file)), "%Y-%m-%d"), bytes = as.character(file.size(raw(file))),
+              md5 = unname(tools::md5sum(raw(file))))]
+man <- rbind(man, data.table(file = "../../ohnologs/hsapiens.Pairs.Strict.2R.txt",
+                             source = "OHNOLOGS v2 human 2R pairs, strict (existing copy)", release = "v2"),
+             manual, fill = TRUE)
 fwrite(man, "manifest.tsv", sep = "\t", na = "", quote = FALSE)

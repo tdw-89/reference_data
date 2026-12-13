@@ -6,25 +6,25 @@ This folder holds one table of gene-level indicators for every human protein-cod
 
 | File | What it is |
 |---|---|
-| `intrinsic_indicators.tsv` | The result: 19,360 genes × 46 columns, one row per gene, keyed by HGNC ID. |
+| `intrinsic_indicators.tsv` | The result: 19,360 genes × 47 columns, one row per gene, keyed by HGNC ID. |
 | `genes.tsv` | The gene table and ID crosswalk (HGNC, Ensembl, Entrez, UniProt, MANE Select). |
 | `indicators/*.tsv` | One table per indicator group, before the join. |
 | `manifest.tsv` | Every input file, its source, release, download date, size and checksum. |
 | `scripts/download.sh` | Fetches all inputs into `raw/`. `scripts/fetch_mobidb.py` pages through the MobiDB API for it. |
-| `scripts/run_all.sh` | Rebuilds everything from `raw/` (R, with `data.table` and `jsonlite`). |
-| `raw/` | The downloads. Not in git (about 600 MB); run `scripts/download.sh` to fetch them again. |
+| `scripts/run_all.sh` | Rebuilds everything from `raw/` (R, with `data.table`, `jsonlite` and `readxl`). |
+| `raw/` | The downloads. Not in git (about 600 MB); run `scripts/download.sh` to fetch them again, apart from the three files downloaded by hand (below). |
 
-## Still missing
+## Files downloaded by hand
 
-Three paper supplements could not be fetched by script. Their columns are present but NA.
+Three paper supplements came from PubMed Central, which blocks scripted downloads with a CAPTCHA. They were downloaded by hand into `raw/`, so `scripts/download.sh` does not fetch them. Their checksums are in `manifest.tsv`.
 
-| Columns | Source needed |
-|---|---|
-| `is_kzfp`, `kzfp_cluster` | Supplemental Table S1 of de Tribolet-Hardy et al. 2023, Genome Research ([PMC10547255](https://pmc.ncbi.nlm.nih.gov/articles/PMC10547255/)). |
-| `yeast_cnl` | The gTOW copy-number table in the supplement of Makanae et al. 2013, Genome Research ([PMC3561871](https://pmc.ncbi.nlm.nih.gov/articles/PMC3561871/)). |
-| `sack_l2fc_hmec`, `sack_l2fc_hpne`, `sack_l2fc_imr90` | Supplementary tables S1–S7 of Sack et al. 2018, Cell ([PMC6643283](https://pmc.ncbi.nlm.nih.gov/articles/PMC6643283/)). Which table holds the per-ORF screen results still needs checking. |
+| File in `raw/` | Paper | Sheets used | Columns |
+|---|---|---|---|
+| `Tribolet-Hardy_Supplemental_Table_S1.xlsx` | de Tribolet-Hardy et al. 2023, Genome Research ([PMC10547255](https://pmc.ncbi.nlm.nih.gov/articles/PMC10547255/)) | "human KZFPs" | `is_kzfp`, `kzfp_cluster` |
+| `Makanae_Supp_Tables.xls` | Makanae et al. 2013, Genome Research ([PMC3561871](https://pmc.ncbi.nlm.nih.gov/articles/PMC3561871/)) | Tables S1 and S5 | `yeast_cnl`, `yeast_gtow_sensitive` |
+| `Sack-supplement-Table_S2.xlsx` | Sack et al. 2018, Cell ([PMC6643283](https://pmc.ncbi.nlm.nih.gov/articles/PMC6643283/)) | Tables S2B and S2C | `sack_l2fc_hmec`, `sack_l2fc_hpne`, `sack_l2fc_imr90`, `sack_n_orfs` |
 
-PubMed Central started showing a CAPTCHA after a few requests, so these need downloading by hand. Once they are in `raw/`, `06_yeast.R`, `04_function.R` and `07_sack.R` need a few lines each to read them.
+The other Sack et al. tables (S1 and S3–S7) are also in `raw/` but are not used.
 
 The Sopko et al. 2006 list did not need its supplement. SGD has curated that screen's results (768 yeast genes, against 769 in the paper), so it is taken from SGD's phenotype file.
 
@@ -62,18 +62,28 @@ MobiDB's API was queried for the reviewed human proteome. Isoforms were dropped,
 
 - **Transcription factors** come from Lambert et al. 2018 (`Is TF?` = Yes), matched on Ensembl ID and then on symbol. 11 of the 1,639 did not match a current gene: readthroughs (CCDC169-SOHLH2, BORCS8-MEF2B), clone-based IDs, and a few genes HGNC no longer lists as protein-coding (e.g. ZNF286B, NFE4).
 - **GO classes** include a gene if any annotation (including electronic ones) is to the term or to a descendant through `is_a` or `part_of`. Annotations marked NOT were dropped. "Regulation of" terms are linked by a different relationship and so are not included; for example, "regulation of cell cycle" does not count towards `go_cell_cycle`. Counts are 569 kinases, 903 cell cycle, 4,411 signalling and 4,555 development genes.
+- **KZFPs** are the 378 entries that de Tribolet-Hardy et al. class as protein-coding. Their gene names were matched to HGNC symbols; 375 matched. The three that did not are ZNF705E and ZNF781, which HGNC does not list as protein-coding, and a clone-named gene (AC115220.1). `kzfp_cluster` is the paper's cluster label (for example `chr19.11`, or `noCluster`).
 - **Exclusions for Test 3.** `is_olfr` and `is_pcdh` come from HGNC gene groups ("Olfactory receptors, family …" and "Clustered protocadherins", not the non-clustered ones).
 
 ## Ohnologs
 
 - **Human 2R.** Taken from the existing copy in `human/ohnologs/`, at the strict criterion. OHNOLOGS uses older Ensembl IDs, so a failed ID match falls back to the symbol. 71 of 4,940 genes did not match: readthroughs, clone-based names, and genes since reclassified as pseudogenes.
-- **Zebrafish 3R.** The strict 3R pairs were downloaded from the OHNOLOGS site, as were the human ones. Zebrafish orthologs of each human gene come from HCOP, kept when at least three resources support them. A 3R pair is matched to HCOP's zebrafish genes by Ensembl ID, or by ZFIN symbol where the ID has been retired. 1,832 of the 2,536 pairs have both members among those orthologs.
+- **Zebrafish 3R.** The strict 3R pairs were downloaded from the OHNOLOGS site, as were the human ones. Zebrafish orthologs of each human gene come from HCOP, kept when at least three resources support them (see the note on HCOP under Yeast). A 3R pair is matched to HCOP's zebrafish genes by Ensembl ID, or by ZFIN symbol where the ID has been retired. 1,837 of the 2,536 pairs have both members among those orthologs.
 - **Retention rule.** `zf_3r_retained` is TRUE when two of a gene's zebrafish orthologs form a 3R pair, and FALSE when it has exactly one ortholog. It is NA when there is no ortholog, or when there are several that do not form a 3R pair. The plan did not cover that last case; it may reflect later small-scale duplication rather than 3R retention. `zf_n_orthologs` gives the count either way.
 
 ## Yeast
 
-- **Orthologs** are from HCOP, kept when at least three resources support them. `yeast_ortholog_type` describes the whole group around a human gene (one-to-one, one-to-many and so on), and `yeast_orfs` lists the yeast genes. Genes with no supported yeast ortholog get NA in every yeast column.
+- **Orthologs** are from HCOP, kept when at least three resources support them. HCOP sometimes splits the resources supporting one gene pair over several rows, so they are pooled per pair before counting. Without pooling, EEF1A1 and its yeast ortholog TEF2 would be missed: they have two resources on one row and a third on another. `yeast_ortholog_type` describes the whole group around a human gene (one-to-one, one-to-many and so on), and `yeast_orfs` lists the yeast genes. Genes with no supported yeast ortholog get NA in every yeast column.
 - **Toxicity** uses SGD rows with mutant type "overexpression" and one of these phenotypes: decreased vegetative growth or growth rate, inviable, decreased viability, or decreased competitive fitness. Rows where a chemical was added were left out, because those describe drug sensitivity. A human gene is flagged if any of its yeast orthologs is.
   - `yeast_oe_toxic_sopko`: SGD rows from Sopko et al. 2006.
   - `yeast_oe_toxic_sgd`: all qualifying SGD rows, which includes the two screens as well as the small-scale literature.
-  - `yeast_gtow_sensitive`: SGD rows from Makanae et al. 2013. These are the 115 dosage-sensitive genes only. It is a stand-in until `yeast_cnl`, the full per-gene copy-number limit, can be read from the paper's supplement.
+- **Copy-number limit** comes from Makanae et al. 2013 Table S1, which covers all 5,806 yeast genes tested by gTOW (5,782 with a value; 24 are "N.A."). `yeast_cnl` is the "LU average" column: the plasmid copy number at which the gene starts to harm growth under the stronger selection. Where a human gene has several yeast orthologs, the lowest limit is kept. Actin (ACT1, 1.2 copies) and beta-tubulin (TUB2, 2.7) are among the lowest, as the paper reports.
+- `yeast_gtow_sensitive` marks the paper's 115 dosage-sensitive genes, from its Table S5. These are the same 115 genes SGD lists for the paper. It is NA when none of a gene's yeast orthologs was tested.
+
+## Human ORF overexpression screens
+
+The Sack et al. 2018 screens overexpressed barcoded ORF clones in three cell lines and measured how each clone's abundance changed. The values here are the per-clone log2 fold changes from Table S2B (library 1: HMEC, HPNE and IMR90) and Table S2C (library 2: HMEC and HPNE only, so IMR90 values come from library 1 alone).
+
+- **One value per gene.** Clones from both libraries were pooled, and each cell line's value is the median across a gene's clones. `sack_n_orfs` gives the number of clones (1 to 10). Table S2D's combined results were not used, because they split each gene into separate "enrich" and "drop" scores rather than giving one fold change.
+- **Matching** is by Entrez ID, then by symbol. 14,538 genes have a value (9,389 for IMR90). Of the 776 clones that did not match, most are lncRNAs, pseudogenes or readthroughs, which are not in this table.
+- **Errors in the supplement.** 443 rows have the text "NA" as their gene symbol but carry the Entrez ID of PDE7A (library 1) or SOX10 (library 2). They are not clones of those genes, so they were dropped. 103 rows have the symbol "0" and no Entrez ID, and cannot be matched. 43 symbols had been turned into dates by Excel (41888 is 8 September 2014, originally SEPT8). They were converted back, which recovers 22 SEPTIN and MARCHF genes.
