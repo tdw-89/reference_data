@@ -1,0 +1,24 @@
+file	source	release	url	downloaded	bytes	md5
+hgnc_complete_set.txt	HGNC complete set	daily build	https://storage.googleapis.com/public-download-files/hgnc/tsv/tsv/hgnc_complete_set.txt	2026-12-13	17074053	57ecce1c6388ebfba3f8c35e509f4f71
+MANE.GRCh38.summary.txt.gz	NCBI MANE summary	v1.5	https://ftp.ncbi.nlm.nih.gov/refseq/MANE/MANE_human/current/MANE.GRCh38.v1.5.summary.txt.gz	2026-12-13	1115288	5e82e39c3a0954405cee2163fb7ca2ee
+MANE.GRCh38.ensembl_protein.faa.gz	NCBI MANE Ensembl proteins	v1.5	https://ftp.ncbi.nlm.nih.gov/refseq/MANE/MANE_human/current/MANE.GRCh38.v1.5.ensembl_protein.faa.gz	2026-12-13	7966056	e8c876f5342c95f99b70eff72096b7fc
+mobidb_human_reviewed.jsonl.gz	MobiDB API, UP000005640 reviewed	live API	https://mobidb.org/api/download_page?proteome=UP000005640&reviewed=true&format=json&projection=acc,length,gene,prediction-disorder-th_50,prediction-disorder-mobidb_lite,prediction-disorder-alphafold	2026-12-13	25538547	7087ee60e6de28a2830d8b587cc4ba77
+corum_human.txt	CORUM human complexes	current	https://mips.helmholtz-muenchen.de/fastapi-corum/public/file/download_current_file?file_id=human&file_format=txt	2026-12-13	6268940	5cc8f6a98de30907f99f80adafce704a
+complexportal_9606.tsv	Complex Portal ComplexTAB, curated	2026-11-20	https://ftp.ebi.ac.uk/pub/databases/intact/complex/current/complextab/9606.tsv	2026-12-13	5362905	9998d50506c83e4e423d02873eb59ad3
+humap3_complexes.csv	hu.MAP 3.0 complexes	2024-09-22	http://humap3.proteincomplexes.org/static/downloads/humap3/hu.MAP3.0_complexes_wConfidenceScores_total15326_wGenenames_20240922.csv	2026-12-13	1271417	6f7902d9478c18bea8dd282f766f0187
+HuRI.tsv	HuRI (Luck et al. 2020)	2020	https://interactome-atlas.org/data/HuRI.tsv	2026-12-13	1681536	faa7b1cd2138f75904d74a0863df0296
+HuRI_paper_SuppTable1_space.txt	HuRI paper Supp. Table 1 (CCSB-DFCI/HuRI_paper)	2020	https://raw.githubusercontent.com/CCSB-DFCI/HuRI_paper/master/data/processed/Supplementary%20Table%201.txt	2026-12-13	475684	5540c4976dde07f68209629694bcb855
+string_9606.protein.links.detailed.v12.0.txt.gz	STRING protein links, detailed	v12.0	https://stringdb-downloads.org/download/protein.links.detailed.v12.0/9606.protein.links.detailed.v12.0.txt.gz	2026-12-13	139634808	1fbb6885583541bf0b3d82919ed0b649
+string_9606.protein.aliases.v12.0.txt.gz	STRING protein aliases	v12.0	https://stringdb-downloads.org/download/protein.aliases.v12.0/9606.protein.aliases.v12.0.txt.gz	2026-12-13	19777800	09a0a186e4f8edab3e762cb0562f221e
+gene2pubmed.gz	NCBI gene2pubmed	daily build	https://ftp.ncbi.nlm.nih.gov/gene/DATA/gene2pubmed.gz	2026-12-13	295373457	e5235e288cd7b571e78deef20c02f167
+DatabaseExtract_v_1.01.csv	Human TFs (Lambert et al. 2018)	v1.01	https://humantfs.ccbr.utoronto.ca/download/v_1.01/DatabaseExtract_v_1.01.csv	2026-12-13	2107299	5fa3ea81fe1cd8fa5deb36b5bb5b43ff
+goa_human.gaf.gz	GO annotations, human	generated 2026-05-21	https://current.geneontology.org/annotations/goa_human.gaf.gz	2026-12-13	15041996	3d16e91814f541afc3cdb03153ae0f55
+go-basic.obo	Gene Ontology	releases/2026-07-26	https://purl.obolibrary.org/obo/go/go-basic.obo	2026-12-13	32227785	26de643e50af9a1588f9a31062348cc4
+hcop_human_s.cerevisiae_fifteen_column.txt.gz	HCOP human-yeast	2026-10-01	https://storage.googleapis.com/public-download-files/hcop/human_s.cerevisiae_hcop_fifteen_column.txt.gz	2026-12-13	570971	45fc57b30e1e085ad16778abd1d84000
+hcop_human_zebrafish_fifteen_column.txt.gz	HCOP human-zebrafish	2026-10-01	https://storage.googleapis.com/public-download-files/hcop/human_zebrafish_hcop_fifteen_column.txt.gz	2026-12-13	3989159	976f814ffd0d566dde4728991ab3f95d
+sgd_phenotype_data.tab	SGD phenotype annotations	daily build	https://downloads.yeastgenome.org/curation/literature/phenotype_data.tab	2026-12-13	39853686	5ee371bbdee765f453ef1e5a39c52e33
+ohnologs_drerio.Pairs.Strict.3R.txt	OHNOLOGS v2 zebrafish 3R pairs, strict	v2	http://ohnologs.curie.fr/cgi-bin/DownloadBrowse.cgi?crit=[0]&opt=pairs&org=drerio&wgd=3R	2026-12-13	312227	bd8a5a251123b576dd99f411ddb11439
+../../ohnologs/hsapiens.Pairs.Strict.2R.txt	OHNOLOGS v2 human 2R pairs, strict (existing copy)	v2				
+(pending)	KZFP list (de Tribolet-Hardy et al. 2023, Table S1)	NOT YET DOWNLOADED				
+(pending)	gTOW copy-number limits (Makanae et al. 2013, supplement)	NOT YET DOWNLOADED				
+(pending)	ORF overexpression screens (Sack et al. 2018, supplement)	NOT YET DOWNLOADED				
