@@ -111,14 +111,14 @@ summarise_mapping <- function(mapping) {
 
 # =============================================================================
 # Human: GRCh37 gene symbols -> T2T-CHM13v2.0
-# Decisions are written up in human_dosage_mapping.md
+# Decisions are written up in human/dosage/collins_et_al/human_dosage_mapping.md
 # =============================================================================
 
 human_dir <- "human"
 t2t_gff_path <- file.path(human_dir, "T2T/GCF_009914755.1_T2T-CHM13v2.0_genomic.gff")
 hgnc_path <- file.path(human_dir, "hgnc_master.tsv")
-dosage_path <- file.path(human_dir, "Collins_rCNV_2022.dosage_sensitivity_scores.tsv")
-dosage_t2t_path <- file.path(human_dir, "Collins_rCNV_2022.dosage_sensitivity_scores.T2T.tsv")
+dosage_path <- file.path(human_dir, "dosage/collins_et_al/Collins_rCNV_2022.dosage_sensitivity_scores.tsv")
+dosage_t2t_path <- file.path(human_dir, "dosage/collins_et_al/Collins_rCNV_2022.dosage_sensitivity_scores.T2T.tsv")
 # https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_19/gencode.v19.annotation.gtf.gz
 gencode_grch37_path <- file.path(human_dir, "GRCh37/gencode.v19.annotation.gtf.gz")
 

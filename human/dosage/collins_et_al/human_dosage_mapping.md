@@ -14,11 +14,11 @@ Of the 18,641 genes, 18,028 (96.7%) were matched to a T2T gene, 4 could not be s
 
 | File | What it is |
 |---|---|
-| `human/Collins_rCNV_2022.dosage_sensitivity_scores.tsv` | The input: gene name, `pHaplo`, `pTriplo`. |
+| `human/dosage/collins_et_al/Collins_rCNV_2022.dosage_sensitivity_scores.tsv` | The input: gene name, `pHaplo`, `pTriplo`. |
 | `human/T2T/GCF_009914755.1_T2T-CHM13v2.0_genomic.gff` | NCBI's annotation of the T2T genome (release RS_2025_08). This is the target. |
 | `human/hgnc_master.tsv` | The HGNC table of official human gene names, with each gene's earlier names, alternative names and Ensembl identifier. |
 | `human/GRCh37/gencode.v19.annotation.gtf.gz` | The GENCODE release 19 annotation of GRCh37. Downloaded on 11 October 2026 from the address noted in the script. |
-| `human/Collins_rCNV_2022.dosage_sensitivity_scores.T2T.tsv` | The output. |
+| `human/dosage/collins_et_al/Collins_rCNV_2022.dosage_sensitivity_scores.T2T.tsv` | The output. |
 
 ## Why this is not a simple lookup
 
