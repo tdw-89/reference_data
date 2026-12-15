@@ -1,6 +1,6 @@
 # Indicators of intrinsic triplosensitivity: data build
 
-This folder holds one table of gene-level indicators for every human protein-coding gene, built as set out in the "Getting the indicator data" section of the *Indicators of intrinsic triplosensitivity* doc. This note records what was downloaded, what each column means, and the choices made where the plan left room. It was built on 13 December 2026. The intrinsic score (last section) was added on 14 December 2026.
+This folder holds one table of gene-level indicators for every human protein-coding gene, built as set out in the "Getting the indicator data" section of the *Indicators of intrinsic triplosensitivity* doc. This note records what was downloaded, what each column means, and the choices made where the plan left room. It was built on 13 December 2026. The intrinsic score was added on 14 December 2026, and the human T2T and primate mappings (last section) on 15 December 2026.
 
 ## Files
 
@@ -8,12 +8,14 @@ This folder holds one table of gene-level indicators for every human protein-cod
 |---|---|
 | `intrinsic_indicators.tsv` | The result: 19,360 genes × 50 columns, one row per gene, keyed by HGNC ID. |
 | `intrinsic_score.tsv` | The intrinsic dosage-sensitivity score built from those indicators (see "Intrinsic score"). |
+| `intrinsic_score.T2T.tsv` | `intrinsic_score.tsv` mapped onto all 20,089 protein-coding gene loci of human `T2T-CHM13v2.0`. |
+| `primates/*.tsv` | The score mapped onto the five non-human primate RefSeq T2T assemblies (`chimp`, `bonobo`, `gorilla`, `pongo_abelii`, `macaque`), plus `primates/summary.tsv`. |
 | `score/*.tsv` | The score's diagnostics: model performance, cross-target checks, validation, feature importance, extrapolation. |
 | `genes.tsv` | The gene table and ID crosswalk (HGNC, Ensembl, Entrez, UniProt, MANE Select). |
 | `indicators/*.tsv` | One table per indicator group, before the join. |
 | `manifest.tsv` | Every input file, its source, release, download date, size and checksum. |
 | `scripts/download.sh` | Fetches all inputs into `raw/`. `scripts/fetch_mobidb.py` pages through the MobiDB API for it. |
-| `scripts/run_all.sh` | Rebuilds everything from `raw/` (R, with `data.table`, `jsonlite`, `readxl` and `ranger`). |
+| `scripts/run_all.sh` | Rebuilds everything from `raw/` (R with `data.table`, `jsonlite`, `readxl` and `ranger`, plus Python 3 and `minimap2` for the T2T/primate CDS alignments). |
 | `raw/` | The downloads. Not in git (about 600 MB); run `scripts/download.sh` to fetch them again, apart from the three files downloaded by hand (below). |
 
 ## Files downloaded by hand
@@ -190,4 +192,73 @@ The signal is modest, as expected from the literature, but every target is predi
 | `score_model` | Mean percentile of the four predictions, 0–1. **The intrinsic score.** |
 | `score_composite` | Mean percentile of disorder, curated complex count and HuRI degree, 0–1, for comparison. |
 
-The score is for human genes only. Primate genes have not yet been mapped to it.
+## Human T2T and primate mapping
+
+`scripts/10_primates.R` (with `scripts/prep_primate_homologs.py`) maps `intrinsic_score.tsv` onto the protein-coding gene annotations (`gene_biotype=protein_coding`) of six RefSeq T2T genomes already in this repository:
+
+- `intrinsic_score.T2T.tsv`: human `T2T-CHM13v2.0` (`GCF_009914755.1`, RS_2025_08);
+- `primates/chimp.tsv`: chimpanzee `mPanTro3 v2.1` (`GCF_028858775.2`, TaxID 9598);
+- `primates/bonobo.tsv`: bonobo `mPanPan1 v2.1` (`GCF_029289425.2`, TaxID 9597);
+- `primates/gorilla.tsv`: western lowland gorilla `mGorGor1 v2.1` (`GCF_029281585.2`, TaxID 9595);
+- `primates/pongo_abelii.tsv`: Sumatran orangutan `mPonAbe1 v2.1` (`GCF_028885655.2`, TaxID 9601);
+- `primates/macaque.tsv`: rhesus macaque `T2T-MMU8v2.0` (`GCF_049350105.2`, TaxID 9544).
+
+All six tables share the same 44-column schema, with one row per `protein_coding` gene record in the target GFF3, so they can be stacked directly across species.
+
+### Two-tier mapping
+
+NCBI's `gene_orthologs.gz` covers 1-to-1 orthologs cleanly (~17,600–17,900 genes per primate) but omits almost all multi-copy and lineage-specific duplicates, which RefSeq labels as `LOC...` records (3,568–5,167 protein-coding genes per non-human primate, plus 762 on `T2T-CHM13v2.0`). Each gene is therefore matched through ordered tiers; the first tier with a match decides:
+
+1. **Official orthology / database IDs.**
+   - *Human T2T:* GFF `HGNC` Dbxref (`hgnc_id`), then NCBI `GeneID` (`entrez_id`).
+   - *Non-human primates:* NCBI `gene_orthologs.gz` (`ncbi_orthologs`, matching human `GeneID`s via `genes.tsv` and `T2T-CHM13v2.0`), then VGNC's complete vertebrate set (`vgnc`, matched by `VGNC` Dbxref or NCBI `GeneID`).
+2. **Gene symbol (`symbol`).** Non-`LOC...` GFF gene names matched against current official HGNC symbols (including the 13 RefSeq mitochondrial names `ND1`–`ND6`, `COX1`–`COX3`, `CYTB`, `ATP6`, `ATP8` → `MT-*`). Matches through HGNC previous symbols, aliases or GFF synonyms are accepted only when confirmed by ≥60% CDS nucleotide identity, which avoids false alias collisions (such as `RSC1A1` → `DDI2` or `CTF2` → `CEBPZ`).
+3. **RefSeq CDS sequence homology (`cds_homology`).** One representative CDS per `GeneID` (`NP_` preferred over `XP_`, then longest CDS) is extracted from each species' `*_fasta.tar.zst` archive and aligned with `minimap2` (`-c -k12 -w4 -A2 -B4 -O6,24 -E2,1 -r500,2000 -m30 -s40 --secondary=yes -N 50 -p 0.7`) against a reference CDS database covering 19,298 of the 19,360 human HGNC genes (`T2T-CHM13v2.0` supplemented by `GRCh38.p14` for 118 genes absent on the CHM13 haplotype, such as `GSTM1`, `CFHR1` and `UGT2B17`). Non-overlapping colinear blocks are merged per pair. A Tier-2 match requires sense-strand alignment with **nucleotide identity ≥ 70%**, **coverage ≥ 50% of the shorter CDS**, and **coverage ≥ 25% of the longer CDS**. Benchmarked against the 17,505 macaque–human pairs in `gene_orthologs.gz`, this alignment step recalls 99.7% of known orthologs (99.3% exact top-1 match).
+
+Where a tier yields near-tied human candidates (in Tier 2, all qualifying hits within 98% of the top hit's matched bases), the primary `human_hgnc_id` breaks ties by symbol match, matched bases, CDS identity, non-missing score and human publication count (`n_pubs`). CDS identity and coverage against the chosen `human_hgnc_id` are also reported for Tier-1 matches.
+
+### Handling annotation asymmetry across near-identical human paralogs
+
+Although protein disorder and length dominate `score_model` on average, database features (`GO`, `CORUM`, `hu.MAP 3.0`, `HuRI` Space III) are not always annotated symmetrically across recent human duplicates—and `hu.MAP` comes from endogenous proteomics, where a silenced copy cannot be detected. For example, `HSPA1A` and `HSPA1B` encode 100% identical 641-aa proteins yet score `0.7015` and `0.2626`; `LGALS9` and `LGALS9C` (94.4% identical) score `0.7140` and `0.3006`.
+
+To prevent annotation gaps on a derived copy from masquerading as low intrinsic sensitivity, every mapped row also summarizes the human **`paralog90` neighborhood**: all near-tied human candidates plus any human paralogs with ≥90% sequence identity over ≥90% of the shorter protein and ≥70% of the longer (from Ensembl bidirectional paralog identity and human self-CDS alignment; this groups `NOTCH2NLA/B/C/R` while keeping full-length `NOTCH2` separate). Alongside the primary `score_model` and `score_composite`, each table gives `score_model_paralog90_mean` and `score_model_paralog90_max` (and the same pair for `score_composite`).
+
+### Duplicates, PAR loci and retrocopies
+
+- **PAR and multi-locus GeneIDs.** Pseudoautosomal genes present on both chrX and chrY carry two GFF `gene` records with the same `ncbi_gene_id` (`n_gff_loci = 2`; 30–38 rows in human and the four great apes). Ortholog counts (`n_species_co_orthologs`, `n_species_in_human_paralog90`, `n_species_in_human_family`) and `ortholog_rel` (`one-to-one`, `one-to-many`, `many-to-one`, `many-to-many`, oriented human-to-species like `yeast_ortholog_type`) count distinct `ncbi_gene_id`s so PAR genes are not misclassified as duplications.
+- **Coding exons and putative retrocopies.** `n_cds_exons` counts coding intervals separated by introns of at least 30 bp in RefSeq's `[location=...]` header, ignoring 1–5 bp frameshift-correction splits. In the great-ape RefSeq annotations, 825–1,040 mapped `LOC...` protein-coding genes are single-exon copies of multi-exon human genes (`n_cds_exons == 1` and `human_n_cds_exons >= 3`), such as intronless copies of `PPIA`, `RPL21` and `EEF1A1`. These are flagged with `putative_retrocopy = TRUE` so DNA duplicates can be analysed with or without processed retrocopies.
+
+### Coverage summary (`primates/summary.tsv`)
+
+Counts below are distinct `protein_coding` `ncbi_gene_id`s per assembly:
+
+| Species | Distinct PC genes | Mapped (%) | Tier 1 (official + symbol) | Tier 2 (`cds_homology`) | `LOC...` mapped | Putative retrocopies | Median `score_model`: ohnolog / 1:1 / non-retro dup / retrocopy |
+|---|---|---|---|---|---|---|---|
+| `human` (T2T-CHM13v2.0) | 20,070 | 19,571 (97.5%) | 19,214 | 357 | 276 / 762 (36.2%) | 47 | 0.571 / 0.511 / 0.462 / 0.569 |
+| `chimp` (mPanTro3 v2.1) | 22,543 | 20,845 (92.5%) | 18,318 | 2,527 | 2,532 / 4,145 (61.1%) | 847 | 0.572 / 0.513 / 0.461 / 0.413 |
+| `bonobo` (mPanPan1 v2.1) | 22,895 | 21,237 (92.8%) | 17,724 | 3,513 | 3,540 / 5,167 (68.5%) | 1,040 | 0.571 / 0.514 / 0.461 / 0.419 |
+| `gorilla` (mGorGor1 v2.1) | 22,640 | 21,077 (93.1%) | 17,714 | 3,363 | 3,386 / 4,918 (68.9%) | 833 | 0.566 / 0.514 / 0.457 / 0.395 |
+| `pongo_abelii` (mPonAbe1 v2.1) | 22,203 | 20,692 (93.2%) | 17,685 | 3,007 | 3,019 / 4,481 (67.4%) | 825 | 0.568 / 0.515 / 0.438 / 0.395 |
+| `macaque` (T2T-MMU8v2.0) | 21,513 | 19,727 (91.7%) | 17,892 | 1,835 | 1,863 / 3,568 (52.2%) | 321 | 0.569 / 0.514 / 0.436 / 0.441 |
+
+Across every primate species, the Test 2 duplicability ordering holds: 2R ohnolog orthologs (~0.57) > 1-to-1 orthologs (~0.51) > non-retrocopy multi-copy duplicates (~0.44–0.46) > putative processed retrocopies (~0.39–0.42 in apes). The ~7–8% of primate `protein_coding` genes left `unmapped` are mainly short partial duplication fragments covering <25% of large human proteins (such as `MALRD1`-like and `EYS`-like fragments), families pseudogenized in humans (such as `ELOA3`, which HGNC classes solely as pseudogenes `ELOA3P`/`B`/`C`/`D`), and uncharacterized `LOC...`/`FLJ...` ORFs with no human protein-coding homolog.
+
+### Columns of `intrinsic_score.T2T.tsv` and `primates/<species>.tsv`
+
+| Column | Meaning |
+|---|---|
+| `species` | `human`, `chimp`, `bonobo`, `gorilla`, `pongo_abelii` or `macaque`. |
+| `gff_id`, `symbol`, `ncbi_gene_id` | Target gene record ID, gene symbol (`Name`) and NCBI `GeneID` from the RefSeq GFF3. |
+| `seqid`, `start`, `end`, `strand` | 1-based genomic coordinates on the target RefSeq T2T assembly. |
+| `cds_len_bp`, `n_cds_exons`, `n_gff_loci` | Representative RefSeq CDS length (bp), coding exon count (introns ≥ 30 bp), and number of GFF loci sharing `ncbi_gene_id` (`2` for X/Y PAR genes). |
+| `status`, `method` | `mapped` or `unmapped`; winning tier (`hgnc_id`, `entrez_id`, `ncbi_orthologs`, `vgnc`, `symbol`, `cds_homology`). |
+| `cds_ident`, `cds_qcov`, `cds_tcov` | Nucleotide identity and query/human CDS coverage (`0`–`1`) to `human_hgnc_id`. |
+| `ortholog_rel` | `one-to-one`, `one-to-many`, `many-to-one` or `many-to-many` (human-to-species, across connected `paralog90` components). |
+| `n_species_co_orthologs`, `n_species_in_human_paralog90`, `n_species_in_human_family` | Distinct `ncbi_gene_id`s in this assembly sharing the same `human_hgnc_id`, `paralog90` component, or human paralog `family_id`. |
+| `putative_retrocopy` | `TRUE` when `n_cds_exons == 1` and `human_n_cds_exons >= 3`. |
+| `human_hgnc_id`, `human_symbol`, `human_entrez`, `human_n_cds_exons` | Primary matched human gene and its RefSeq coding exon count. |
+| `human_family_id`, `human_family_size` | Human paralog family from `intrinsic_score.tsv`. |
+| `human_is_ohnolog_2R`, `human_is_tf`, `human_is_kzfp`, `human_is_olfr`, `human_is_pcdh` | Human functional/duplication stratifiers and Test 3 cluster exclusions. |
+| `pred_yeast_cnl`, `pred_yeast_toxic`, `pred_sack`, `pred_zf_retained`, `score_model`, `score_composite` | Predictions and scores of `human_hgnc_id` from `intrinsic_score.tsv`. |
+| `n_human_paralog90`, `human_paralog90_symbols` | Size and gene symbols of the human ≥90%-identity paralog / near-tied co-ortholog neighborhood. |
+| `score_model_paralog90_mean`, `score_model_paralog90_max`, `score_composite_paralog90_mean`, `score_composite_paralog90_max` | Mean and max of `score_model` and `score_composite` across the `paralog90` neighborhood. |

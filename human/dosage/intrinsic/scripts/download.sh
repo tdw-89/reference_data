@@ -48,10 +48,12 @@ src() {
     sgd) echo "sgd_phenotype_data.tab|https://downloads.yeastgenome.org/curation/literature/phenotype_data.tab" ;;
     ohno_zf) echo "ohnologs_drerio.Pairs.Strict.3R.txt|$OHNO&org=drerio&wgd=3R" ;;
     paralogs) echo "ensembl_paralogs.tsv|$PARA" ;;
+    ncbi_orthologs) echo "gene_orthologs.gz|https://ftp.ncbi.nlm.nih.gov/gene/DATA/gene_orthologs.gz" ;;
+    vgnc) echo "all_vgnc_gene_set_All.tsv.gz|$GCS/vgnc/tsv/all/all_vgnc_gene_set_All.tsv|gzip" ;;
     *) echo "unknown source $1" >&2; return 1 ;;
   esac
 }
-ALL="hgnc mane mane_prot mobidb corum complexportal humap huri huri_space string string_alias gene2pubmed lambert goa go hcop_yeast hcop_zf sgd ohno_zf paralogs"
+ALL="hgnc mane mane_prot mobidb corum complexportal humap huri huri_space string string_alias gene2pubmed lambert goa go hcop_yeast hcop_zf sgd ohno_zf paralogs ncbi_orthologs vgnc"
 
 if [[ $# -gt 0 ]]; then names=("$@"); else names=($ALL); fi
 for n in "${names[@]}"; do
