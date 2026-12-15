@@ -34,6 +34,7 @@ hcop_human_s.cerevisiae_fifteen_column.txt.gz\tHCOP human-yeast\t2026-10-01
 hcop_human_zebrafish_fifteen_column.txt.gz\tHCOP human-zebrafish\t2026-10-01
 sgd_phenotype_data.tab\tSGD phenotype annotations\tdaily build
 ohnologs_drerio.Pairs.Strict.3R.txt\tOHNOLOGS v2 zebrafish 3R pairs, strict\tv2
+ensembl_paralogs.tsv\tEnsembl BioMart human paralog pairs (for the score's paralog families)\tEnsembl archive jun2026
 ", sep = "\t")
 dl <- fread(raw("downloads.tsv"), colClasses = "character")
 man <- merge(rel, dl, by = "file", all = TRUE, sort = FALSE)

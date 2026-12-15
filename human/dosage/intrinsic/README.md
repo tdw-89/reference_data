@@ -1,17 +1,19 @@
 # Indicators of intrinsic triplosensitivity: data build
 
-This folder holds one table of gene-level indicators for every human protein-coding gene, built as set out in the "Getting the indicator data" section of the *Indicators of intrinsic triplosensitivity* doc. This note records what was downloaded, what each column means, and the choices made where the plan left room. It was built on 13 December 2026.
+This folder holds one table of gene-level indicators for every human protein-coding gene, built as set out in the "Getting the indicator data" section of the *Indicators of intrinsic triplosensitivity* doc. This note records what was downloaded, what each column means, and the choices made where the plan left room. It was built on 13 December 2026. The intrinsic score (last section) was added on 14 December 2026.
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `intrinsic_indicators.tsv` | The result: 19,360 genes × 47 columns, one row per gene, keyed by HGNC ID. |
+| `intrinsic_indicators.tsv` | The result: 19,360 genes × 50 columns, one row per gene, keyed by HGNC ID. |
+| `intrinsic_score.tsv` | The intrinsic dosage-sensitivity score built from those indicators (see "Intrinsic score"). |
+| `score/*.tsv` | The score's diagnostics: model performance, cross-target checks, validation, feature importance, extrapolation. |
 | `genes.tsv` | The gene table and ID crosswalk (HGNC, Ensembl, Entrez, UniProt, MANE Select). |
 | `indicators/*.tsv` | One table per indicator group, before the join. |
 | `manifest.tsv` | Every input file, its source, release, download date, size and checksum. |
 | `scripts/download.sh` | Fetches all inputs into `raw/`. `scripts/fetch_mobidb.py` pages through the MobiDB API for it. |
-| `scripts/run_all.sh` | Rebuilds everything from `raw/` (R, with `data.table`, `jsonlite` and `readxl`). |
+| `scripts/run_all.sh` | Rebuilds everything from `raw/` (R, with `data.table`, `jsonlite`, `readxl` and `ranger`). |
 | `raw/` | The downloads. Not in git (about 600 MB); run `scripts/download.sh` to fetch them again, apart from the three files downloaded by hand (below). |
 
 ## Files downloaded by hand
@@ -82,8 +84,110 @@ MobiDB's API was queried for the reviewed human proteome. Isoforms were dropped,
 
 ## Human ORF overexpression screens
 
-The Sack et al. 2018 screens overexpressed barcoded ORF clones in three cell lines and measured how each clone's abundance changed. The values here are the per-clone log2 fold changes from Table S2B (library 1: HMEC, HPNE and IMR90) and Table S2C (library 2: HMEC and HPNE only, so IMR90 values come from library 1 alone).
+The Sack et al. 2018 screens overexpressed barcoded ORF clones in three cell lines and measured how each clone's abundance changed. The values here are the per-clone log2 fold changes (`sack_l2fc_*`) and signed −log10 p-values (`sack_slogp_*`; negative means depleted) from Table S2B (library 1: HMEC, HPNE and IMR90) and Table S2C (library 2: HMEC and HPNE only, so IMR90 values come from library 1 alone).
 
-- **One value per gene.** Clones from both libraries were pooled, and each cell line's value is the median across a gene's clones. `sack_n_orfs` gives the number of clones (1 to 10). Table S2D's combined results were not used, because they split each gene into separate "enrich" and "drop" scores rather than giving one fold change.
+- **One value per gene.** Clones from both libraries were pooled, and each cell line's value (fold change or p-value) is the median across a gene's clones. `sack_n_orfs` gives the number of clones (1 to 10). Table S2D's combined results were not used, because they split each gene into separate "enrich" and "drop" scores rather than giving one fold change.
 - **Matching** is by Entrez ID, then by symbol. 14,538 genes have a value (9,389 for IMR90). Of the 776 clones that did not match, most are lncRNAs, pseudogenes or readthroughs, which are not in this table.
 - **Errors in the supplement.** 443 rows have the text "NA" as their gene symbol but carry the Entrez ID of PDE7A (library 1) or SOX10 (library 2). They are not clones of those genes, so they were dropped. 103 rows have the symbol "0" and no Entrez ID, and cannot be matched. 43 symbols had been turned into dates by Excel (41888 is 8 September 2014, originally SEPT8). They were converted back, which recovers 22 SEPTIN and MARCHF genes.
+
+## Intrinsic score
+
+`intrinsic_score.tsv` ranks genes by predicted intrinsic dosage sensitivity. It is built by `scripts/09_score.R`. Only the ranking is meant to be used: the values have no absolute meaning.
+
+### Approach
+
+Random forests (R package `ranger`, 500 trees, default settings) learn to predict outcomes that do not depend on the chromatin of the human locus, using protein-level features that every gene has. One forest is fitted per outcome. A gene's score is the average of its percentile ranks under the forests that pass a performance threshold.
+
+**Features.** All 19 are available for nearly every gene:
+- disorder: the three fractions, the longest disordered region and protein length;
+- complexes: curated and hu.MAP membership, number of complexes, median size and best hu.MAP confidence;
+- HuRI degree and homodimer flag;
+- TF, kinase and the three GO classes.
+
+Genes in no complex get size 0 and hu.MAP confidence 7. HuRI values are missing outside the screened space and are left missing, since `ranger` learns where to send missing values.
+
+Features deliberately left out:
+- `is_kzfp`, `is_olfr` and `is_pcdh`: they are stratifiers or exclusions in the tests. KZFPs are also the main class covered by H3K9me3, so the flag could let the model learn buffering.
+- `tf_dbd`: its C2H2 zinc-finger class would do the same.
+- `n_pubs` and `string_exp_degree`: they track how much a gene has been studied.
+- Ohnolog status: it is kept for validation. As a feature or target, it would make the sanity check in Test 2 circular.
+
+The 18 genes with no UniProt protein get NA.
+
+**Outcomes (training targets)**, each oriented so that higher means more sensitive:
+
+| Target | From | Genes | Type |
+|---|---|---|---|
+| `yeast_cnl` | −log2 of the yeast ortholog's gTOW copy-number limit | 2,955 | regression |
+| `yeast_toxic` | Sopko et al. overexpression toxicity of the yeast ortholog | 2,968 (424 toxic) | classification |
+| `sack` | the larger absolute signed −log10 p of HMEC and HPNE in Sack et al., ranked | 14,517 | regression |
+| `zf_retained` | zebrafish ortholog retained as a 3R pair (vs a single ortholog) | 12,523 (1,830 retained) | classification |
+
+Three choices about the Sack target:
+- **It uses p-values, not fold changes.** The absolute log2 fold change rises steadily with protein length (Spearman 0.26; the median is 0.22 in the shortest tenth of genes and 0.50 in the longest). This most likely reflects noisier measurement of long clones, not biology. The p-value accounts for replicate noise, and its length correlation is 0.06. Its correlations with disorder (0.13), TF status (0.15) and ohnolog status (0.11) are about the same as for the fold change.
+- **The effect is absolute.** Strong effects in either direction count, as agreed, because a gene that drives proliferation is as dosage-sensitive as one that stops it.
+- **The target is ranked.** Raw −log10 p has a long tail (values above 20), which a squared-error forest chases; unranked, the model did no better than chance.
+
+IMR90 is left out because library 2 was not screened in it. The SGD literature flag and the gTOW-sensitive set are not targets: the first is biased toward well-studied genes, and the second is the same data as `yeast_cnl`.
+
+**Cross-fitting by paralog family.**
+- *Families* are connected groups of genes linked by any Ensembl paralog relationship (`raw/ensembl_paralogs.tsv`, BioMart June 2026 archive) or by sharing a yeast or zebrafish ortholog (HCOP, at least three resources). There are 6,816 families, of which 3,990 are single genes; the largest has 175 genes.
+- *Folds.* Whole families are assigned to five folds, and each gene, whether or not it has a target value, is predicted by forests trained on the other four folds. This is repeated with three different fold assignments, and the predictions are averaged.
+- *Why.* A gene's score never uses the outcome of the gene itself or any of its paralogs. Without this, paralogs sharing one yeast ortholog would score each other from a shared label, and duplicated genes, the variable under test, would be scored differently from single-copy ones.
+
+**Inclusion rule.** A target enters the combined score if its cross-fitted predictions reach AUC ≥ 0.55 or Spearman ≥ 0.10 against its own outcome. The thresholds were set before the models were run.
+
+### Results
+
+Performance against each target's own outcome (cross-fitted; 95% intervals from resampling whole families):
+
+| Target | Metric | Value | 95% interval | Included |
+|---|---|---|---|---|
+| yeast_cnl | Spearman | 0.18 | 0.15–0.22 | yes |
+| yeast_toxic | AUC | 0.555 | 0.52–0.60 | yes, narrowly |
+| sack | Spearman | 0.20 | 0.17–0.22 | yes |
+| zf_retained | AUC | 0.61 | 0.60–0.62 | yes |
+
+The signal is modest, as expected from the literature, but every target is predicted above chance from protein features alone.
+
+**Agreement between models.** The four models' predictions correlate with each other at 0.17–0.39 (`score/agreement.tsv`). Each model also predicts the other targets better than chance (`score/cross_target.tsv`), except that the Sack model barely predicts the yeast copy-number limit (Spearman 0.03). For example, the yeast copy-number model reaches AUC 0.57 on zebrafish retention. So the features carry a shared signal, not four unrelated ones.
+
+**Validation on outcomes no model was trained on** (`score/validation.tsv`):
+
+| Outcome | Metric | `score_model` | `score_composite` |
+|---|---|---|---|
+| Human 2R ohnolog (strict) | AUC | 0.62 | 0.56 |
+| Toxic in SGD literature, among Sopko non-toxic yeast orthologs | AUC | 0.61 | 0.50 |
+| pTriplo (Collins et al. 2022; realized) | Spearman | 0.17 | 0.30 |
+| pHaplo (Collins et al. 2022; realized) | Spearman | 0.21 | 0.27 |
+
+- **Ohnologs.** The model score ranks ohnologs higher, which is the sanity check in Test 2, and ohnolog status was never seen in training.
+- **The yeast-toxicity model is the weak one.** On its own it does not separate ohnologs (AUC 0.50) and correlates slightly negatively with pTriplo. It mostly learns that complex subunits are *less* often toxic, which agrees with Sopko et al.'s finding that toxicity is regulatory, not stoichiometric. It passed the inclusion rule only narrowly. Dropping it is a defensible alternative, and its predictions are kept in their own column so that this can be done later.
+- **The composite.** `score_composite` is the rank-average of MobiDB-lite disorder, number of curated complexes and HuRI degree. It tracks realized sensitivity (pTriplo) better than the model does, but does worse on the chromatin-independent outcomes. One reason may be that interaction degree is itself one of Collins' model inputs.
+
+**What drives the score** (`score/importance.tsv`: permutation importance, plus the Spearman correlation of each feature with the model's predictions):
+- Disorder measures are the most important features for every target, and higher disorder predicts higher sensitivity.
+- TF status, GO development and signalling also raise the score.
+- Complex membership matters for the yeast copy-number target, and for yeast toxicity, where it points the other way (see above).
+- As a result, the top of the ranking is dominated by developmental and immune transcription factors (CEBPA/B/E, GATA3, SPI1, the HOX and GLI genes, FOS, EGR1). The bottom is small, ordered subunits of stoichiometric complexes (RNA polymerase II, LSm, SF3B, mitoribosome).
+- Under the balance hypothesis, these complex subunits would be expected to be sensitive. That they rank low fits the evidence that excess subunits are degraded (Ishikawa et al. 2017), which the doc already raises.
+
+**Correlates to keep in mind.**
+- *Protein length.* The score correlates with protein length (Spearman 0.31). The yeast copy-number and zebrafish models' predictions each correlate with it at about 0.3, and the Sack model's at 0.18. Length correlates with gene length, which Test 3 already includes as a covariate.
+- *Functional classes.* TFs have a median score of 0.71 against 0.49 for other genes. KZFPs have a median of 0.60, and olfactory receptors 0.30.
+
+**Extrapolation.** 4,405 genes have neither a yeast nor a zebrafish ortholog, a rough proxy for young genes. None of them is in the yeast or zebrafish training sets, but 64% are in the Sack training set. Under 1% have any feature outside the range a model was trained on (`score/extrapolation.tsv`). So their scores are interpolated, not extrapolated. They still rest on the assumption that what predicts sensitivity in old genes also does in young ones.
+
+### Columns of `intrinsic_score.tsv`
+
+| Column | Meaning |
+|---|---|
+| `family_id`, `family_size` | Paralog family used for cross-fitting. It is also usable for grouped statistics later. |
+| `pred_yeast_cnl` | Predicted −log2 copy-number limit (higher = lower limit = more sensitive). |
+| `pred_yeast_toxic` | Predicted probability that the yeast ortholog is toxic when overexpressed. |
+| `pred_sack` | Predicted rank of the Sack effect (out of 14,517). |
+| `pred_zf_retained` | Predicted probability of 3R retention in zebrafish. |
+| `score_model` | Mean percentile of the four predictions, 0–1. **The intrinsic score.** |
+| `score_composite` | Mean percentile of disorder, curated complex count and HuRI degree, 0–1, for comparison. |
+
+The score is for human genes only. Primate genes have not yet been mapped to it.

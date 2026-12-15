@@ -23,6 +23,8 @@ get() {  # get <dest> <url> [gzip|mobidb]
 GCS=https://storage.googleapis.com/public-download-files
 MOBI='https://mobidb.org/api/download_page?proteome=UP000005640&reviewed=true&format=json&projection=acc,length,gene,prediction-disorder-th_50,prediction-disorder-mobidb_lite,prediction-disorder-alphafold'
 OHNO='http://ohnologs.curie.fr/cgi-bin/DownloadBrowse.cgi?crit=[0]&opt=pairs'
+# Ensembl BioMart (June 2026 archive): human paralog pairs, protein-coding genes
+PARA='https://jun2026.archive.ensembl.org/biomart/martservice?query=%3C%3Fxml+version%3D%221.0%22+encoding%3D%22UTF-8%22%3F%3E%3C%21DOCTYPE+Query%3E%3CQuery+virtualSchemaName%3D%22default%22+formatter%3D%22TSV%22+header%3D%221%22+uniqueRows%3D%221%22%3E%3CDataset+name%3D%22hsapiens_gene_ensembl%22+interface%3D%22default%22%3E%3CFilter+name%3D%22biotype%22+value%3D%22protein_coding%22%2F%3E%3CAttribute+name%3D%22ensembl_gene_id%22%2F%3E%3CAttribute+name%3D%22hsapiens_paralog_ensembl_gene%22%2F%3E%3CAttribute+name%3D%22hsapiens_paralog_perc_id%22%2F%3E%3CAttribute+name%3D%22hsapiens_paralog_perc_id_r1%22%2F%3E%3CAttribute+name%3D%22hsapiens_paralog_subtype%22%2F%3E%3C%2FDataset%3E%3C%2FQuery%3E'
 
 src() {
   case $1 in
@@ -45,10 +47,11 @@ src() {
     hcop_zf) echo "hcop_human_zebrafish_fifteen_column.txt.gz|$GCS/hcop/human_zebrafish_hcop_fifteen_column.txt.gz" ;;
     sgd) echo "sgd_phenotype_data.tab|https://downloads.yeastgenome.org/curation/literature/phenotype_data.tab" ;;
     ohno_zf) echo "ohnologs_drerio.Pairs.Strict.3R.txt|$OHNO&org=drerio&wgd=3R" ;;
+    paralogs) echo "ensembl_paralogs.tsv|$PARA" ;;
     *) echo "unknown source $1" >&2; return 1 ;;
   esac
 }
-ALL="hgnc mane mane_prot mobidb corum complexportal humap huri huri_space string string_alias gene2pubmed lambert goa go hcop_yeast hcop_zf sgd ohno_zf"
+ALL="hgnc mane mane_prot mobidb corum complexportal humap huri huri_space string string_alias gene2pubmed lambert goa go hcop_yeast hcop_zf sgd ohno_zf paralogs"
 
 if [[ $# -gt 0 ]]; then names=("$@"); else names=($ALL); fi
 for n in "${names[@]}"; do
