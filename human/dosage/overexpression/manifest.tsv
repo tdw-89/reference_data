@@ -1,0 +1,9 @@
+path	source	retrieved_or_copied	bytes	sha256
+argos_2025/41467_2025_56301_MOESM4_ESM.xlsx	https://pmc-oa-opendata.s3.amazonaws.com/PMC11772776.1/41467_2025_56301_MOESM4_ESM.xlsx	2026-12-26	23445	f472fd9c8490a0dd946cd9f82640ca68bca0e6867ae463be080e631e457450ee
+argos_2025/41467_2025_56301_MOESM7_ESM.xlsx	https://pmc-oa-opendata.s3.amazonaws.com/PMC11772776.1/41467_2025_56301_MOESM7_ESM.xlsx	2026-12-26	11228859	cd7da09eed6a578ea3e0b002bb0ab0b33f395cd1985b214684bbd32dec5c27c3
+naxerova_2021/supp_gad.349048.121_Supplemental_Table_S1_.xlsx	https://pmc-oa-opendata.s3.amazonaws.com/PMC8559676.1/supp_gad.349048.121_Supplemental_Table_S1_.xlsx	2026-12-26	19297174	ee02057178354670265f2c23a3c040223a8d973fbe44cbc78fc31258082b3203
+bogo_2025/media-1.xlsx	https://pmc-oa-opendata.s3.amazonaws.com/PMC12424776.2/media-1.xlsx	2026-12-26	25689700	96011f73449d2ca98d221f6dff97ccae32d84d5001ea05f3847649b532b81373
+gilbert_2014/25307932_Table_S3.xlsx	https://orcs.thebiogrid.org/uploads/processed/59444e7625a7e/25307932%20Table%20S3.xlsx	2026-12-26	1226551	b8693154c8c853be15d6fd62daf90abc388cf8936fe810461a6323b732b676e3
+sack_2018/Sack-supplement-Table_S2.xlsx	../intrinsic/raw/Sack-supplement-Table_S2.xlsx	2026-12-26	5677332	207cad24a27a6cf3dc2dce1913eef11a514b71317f2e1337600603c41bacc96e
+sack_2018/sack.tsv	../intrinsic/indicators/sack.tsv	2026-12-26	827232	4755a2c54c3db8612e3927a42df50a271fd11db812f87fdf2c93ab6d02f10ab0
+derived/genes.tsv	../intrinsic/genes.tsv	2026-12-26	2842431	0e35ba4daae91d8faf1ee9467717716456c7d06efe76dd1ed25346c66f74b00b

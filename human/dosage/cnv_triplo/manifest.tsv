@@ -1,0 +1,10 @@
+path	source	retrieved_or_copied	bytes	sha256
+raw/ClinGen_gene_curation_list_GRCh38.tsv	https://ftp.clinicalgenome.org/ClinGen_gene_curation_list_GRCh38.tsv	2026-12-27	252387	55d55d523db72dbbe8feb4f4e05bba75a19813978ee26d779feb0065eb440ce7
+raw/ClinGen_region_curation_list_GRCh38.tsv	https://ftp.clinicalgenome.org/ClinGen_region_curation_list_GRCh38.tsv	2026-12-27	99857	430f7d0bdf177840a8f5cdf708409f337579d248c3eaf22b4a509875cb6bf253
+raw/allG2P_2026-11-28.csv.gz	https://ftp.ebi.ac.uk/pub/databases/gene2phenotype/G2P_data_downloads/2026_11_28/allG2P_2026-11-28.csv.gz	2026-12-27	874095	0873a10c3297b5c535a37c279ac26876b80dec90f0ef5349e03a7e864c5595cd
+raw/DDG2P_2026-11-28.csv.gz	https://ftp.ebi.ac.uk/pub/databases/gene2phenotype/G2P_data_downloads/2026_11_28/DDG2P_2026-11-28.csv.gz	2026-12-27	740273	8803d15611d964f072c2b112cfafb0f48f45dde860ee37f0d8bc59e508633589
+raw/gnomad.v4.1.cnv.all.vcf.gz	https://storage.googleapis.com/gcp-public-data--gnomad/release/4.1/exome_cnv/gnomad.v4.1.cnv.all.vcf.gz	2026-12-27	8917685	7ea76be58399f55de78ec3b1b23d4877a3c287736fd40cb159d435df784aeda3
+raw/hujoel2024cnv_WES_hg38_freqs.txt	https://data.broadinstitute.org/lohlab/UKB_WES_CNV_sumstats/hujoel2024cnv_WES_hg38_freqs.txt	2026-12-27	1557084	c7d64f0a1cd82d1751e29cb0dc126ca9cb4fb054e9fe79d848ee83110f80f3bf
+raw/UKB_WES_CNV_README.txt	https://data.broadinstitute.org/lohlab/UKB_WES_CNV_sumstats/README	2026-12-27	1364	5a7cff58c8982290501d9d86050a20dcba02dcee06359c72f65bfb29e4e499fc
+raw/gnomad.v4.1.sv.sites.bed.gz	https://storage.googleapis.com/gcp-public-data--gnomad/release/4.1/genome_sv/gnomad.v4.1.sv.sites.bed.gz	2026-12-27	1348435777	5bd4b9855f7b4b23238d76a3c58e098ba419e7c030f0e32970394eec26c73100
+raw/genomicSuperDups.txt.gz	https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/genomicSuperDups.txt.gz	2026-12-27	4202400	3f4388ed3eb7462034e89c1f45314160bdb14558502092326063105c095061df

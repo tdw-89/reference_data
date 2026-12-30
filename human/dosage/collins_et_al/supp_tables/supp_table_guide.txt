@@ -1,0 +1,7 @@
+Table S1. Data sources, sample counts, and cohort metadata, related to Figure 1
+Table S2. Standardized phenotypes and sample sizes, related to Figure 1
+Table S3. Locus-level summary statistics for 163 disease-associated large rCNV segments from discovery meta-analyses, related to Figure 2
+Table S4. Consensus set of 178 disease-associated large rCNV segments combined from discovery analyses & literature curation, related to Figure 2
+Table S5. Gene set and gene-level feature definitions, related to Figures 2, 4, and 6
+Table S6. Summary statistics for gene-based credible sets, related to Figure 4
+Table S7. Haploinsufficiency and triplosensitivity predictions for all autosomal protein-coding genes, related to Figure 6
